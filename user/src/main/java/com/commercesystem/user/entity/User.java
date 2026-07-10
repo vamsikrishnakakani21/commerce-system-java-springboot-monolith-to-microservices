@@ -5,6 +5,9 @@ import com.commercesystem.common.audit.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.HashSet;
+import java.util.Set;
+
 
 @Entity
 @Table(name = "users")
@@ -31,4 +34,11 @@ public class User extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private UserStatus status;
 
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name="user_role",
+            joinColumns=@JoinColumn(name="user_id"),
+            inverseJoinColumns=@JoinColumn(name="role_id")
+    )
+    private Set<Role> roles = new HashSet<>();
 }

@@ -1,13 +1,17 @@
 package com.commercesystem.application.security.model;
 
+import com.commercesystem.user.entity.Permission;
+import com.commercesystem.user.entity.Role;
 import com.commercesystem.user.entity.User;
 import com.commercesystem.user.entity.UserStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
 import java.util.Collection;
-import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 @RequiredArgsConstructor
 public class CustomUserDetails implements UserDetails {
@@ -26,7 +30,25 @@ public class CustomUserDetails implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return Collections.emptyList();
+
+        Set<GrantedAuthority> authorities = new HashSet<>();
+
+        for (Role role : user.getRoles()) {
+
+            // Add the role itself
+            authorities.add(
+                    new SimpleGrantedAuthority(role.getName())
+            );
+
+            // Add all permissions granted by the role
+            for (Permission permission : role.getPermissions()) {
+                authorities.add(
+                        new SimpleGrantedAuthority(permission.name())
+                );
+            }
+        }
+
+        return authorities;
     }
 
     @Override

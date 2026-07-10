@@ -20,7 +20,7 @@ public class CustomUserDetailsService
     public UserDetails loadUserByUsername(String username) {
 
         User user = userRepository
-                .findByUsername(username)
+                .findByUsernameWithAuthorities(username)
                 .orElseThrow(() ->
                         new UsernameNotFoundException(
                                 "User not found : " + username));

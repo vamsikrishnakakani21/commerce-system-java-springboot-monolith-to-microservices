@@ -5,6 +5,9 @@ import com.commercesystem.common.audit.BaseEntity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Entity
 @Table(name = "roles")
 @NoArgsConstructor
@@ -19,5 +22,14 @@ public class Role extends BaseEntity {
     private Long id;
 
     @Column(nullable = false, unique = true)
-    private String role;
+    private String name;
+
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(
+            name = "role_permissions",
+            joinColumns = @JoinColumn(name = "role_id")
+    )
+    @Column(name = "permission")
+    @Enumerated(EnumType.STRING)
+    private Set<Permission> permissions = new HashSet<>();
 }

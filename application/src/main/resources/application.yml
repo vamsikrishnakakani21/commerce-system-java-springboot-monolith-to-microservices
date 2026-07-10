@@ -52,4 +52,4 @@ info:
 
 logging:
   level:
-    org.springframework.security: TRACE
+    org.springframework.security: OFF #TRACE
