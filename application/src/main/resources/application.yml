@@ -31,4 +31,25 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics
+        include:
+          - health
+          - info
+          - metrics
+          - beans
+          - env
+          - conditions
+          - mappings
+          - prometheus
+  info:
+    env:
+      enabled: true
+
+info:
+  application:
+    name: Commerce System
+    description: Evaluation of Spring Boot Micro services
+    version: 1.0.0
+
+logging:
+  level:
+    org.springframework.security: TRACE

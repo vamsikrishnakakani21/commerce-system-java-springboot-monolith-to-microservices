@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.List;
 
@@ -68,5 +69,26 @@ public class GlobalExceptionHandler {
                 );
     }
 
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiResponse<List<ValidationError>>> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex) {
+
+        List<ValidationError> errors = List.of(
+                new ValidationError(
+                        ex.getName(),
+                        "Invalid value '" + ex.getValue()
+                                + "'. Expected type: "
+                                + ex.getRequiredType().getSimpleName()
+                )
+        );
+
+        return ResponseEntity.badRequest().body(
+                new ApiResponse<>(
+                        false,
+                        "Invalid request parameter",
+                        errors
+                )
+        );
+    }
 
 }
