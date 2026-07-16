@@ -74,6 +74,26 @@
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
 
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>0.12.7</version>
+        </dependency>
+
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>0.12.7</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>0.12.7</version>
+            <scope>runtime</scope>
+        </dependency>
+
         <!-- Common Module -->
         <dependency>
             <groupId>com.commercesystem</groupId>
@@ -99,13 +119,6 @@
         <dependency>
             <groupId>com.commercesystem</groupId>
             <artifactId>payment</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-
-        <!-- Notification Module -->
-        <dependency>
-            <groupId>com.commercesystem</groupId>
-            <artifactId>notification</artifactId>
             <version>${project.version}</version>
         </dependency>
 

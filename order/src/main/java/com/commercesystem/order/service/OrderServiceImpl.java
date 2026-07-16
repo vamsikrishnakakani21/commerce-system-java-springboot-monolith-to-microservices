@@ -2,9 +2,11 @@ package com.commercesystem.order.service;
 
 import com.commercesystem.common.event.OrderCreatedEvent;
 import com.commercesystem.common.exception.ResourceNotFoundException;
+import com.commercesystem.order.client.NotificationClient;
 import com.commercesystem.order.client.PaymentClient;
 import com.commercesystem.order.dto.CreateOrderRequest;
 import com.commercesystem.order.dto.CreateOrderResponse;
+import com.commercesystem.order.dto.OrderCreatedNotificationRequest;
 import com.commercesystem.order.entity.Order;
 import com.commercesystem.order.entity.OrderStatus;
 import com.commercesystem.order.repository.OrderRepository;
@@ -24,6 +26,8 @@ public class OrderServiceImpl
     private final OrderRepository orderRepository;
 
     private final PaymentClient paymentClient;
+
+    private final NotificationClient notificationClient;
 
     private final ApplicationEventPublisher eventPublisher;
 
@@ -54,6 +58,22 @@ public class OrderServiceImpl
         order.setStatus(OrderStatus.PAYMENT_COMPLETED);
 
         //orderRepository.save(order);
+
+        log.info("Sending Notification...");
+
+        try {
+            notificationClient.sendNotification(
+                    OrderCreatedNotificationRequest.builder().
+                            orderId(order.getId()).
+                            customerEmail("customer@company.com").
+                            customerName("Customer1").
+                            message("Order " + order.getId() + " Created Successfully").
+                            build()
+            );
+            log.info("Notification Sent successfully for OrderId: {}", order.getId());
+        } catch (Exception e) {
+            log.info("Notification failed for OrderId: {}", order.getId());
+        }
 
         log.info("Publishing OrderCreation event");
         eventPublisher.publishEvent(

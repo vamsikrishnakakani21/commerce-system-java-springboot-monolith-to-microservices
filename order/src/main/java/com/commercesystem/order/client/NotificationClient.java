@@ -1,9 +1,7 @@
 package com.commercesystem.order.client;
 
-public interface NotificationClient {
+import com.commercesystem.order.dto.OrderCreatedNotificationRequest;
 
-    void sendNotification(
-            Long orderId,
-            String message
-    );
+public interface NotificationClient {
+    void sendNotification(OrderCreatedNotificationRequest notificationRequest);
 }

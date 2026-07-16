@@ -20,6 +20,10 @@ spring:
 server:
   port: 8080
 
+jwt:
+  secret: OVZ0MnJQN21MeDhRYTROY1k2SHMxRmQ5S3A1WnczUmI4TW4ySmM3WHZMZjBUZzZCaA== #9Vt2rP7mLx8Qa4NcY6Hs1Fd9Kp5Zw3Rb8Mn2Jc7XvLf0Tg6Bh
+  expiration: 1800000
+
 springdoc:
   swagger-ui:
     path: /swagger-ui.html
@@ -53,3 +57,22 @@ info:
 logging:
   level:
     org.springframework.security: OFF #TRACE
+    io.github.resilience4j.circuitbreaker: DEBUG
+
+notification:
+  base-url: "http://localhost:8082"
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      notification:
+        slidingWindowSize: 5
+        minimumNumberOfCalls: 3
+        failureRateThreshold: 50
+        waitDurationInOpenState: 60s
+        permittedNumberOfCallsInHalfOpenState: 2
