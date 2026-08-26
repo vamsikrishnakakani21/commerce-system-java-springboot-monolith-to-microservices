@@ -3,6 +3,8 @@ package com.commercesystem.order.dto;
 
 import lombok.*;
 
+import java.util.UUID;
+
 @NoArgsConstructor
 @AllArgsConstructor
 @Getter
@@ -10,6 +12,7 @@ import lombok.*;
 @Builder
 public class OrderCreatedNotificationRequest {
 
+    private UUID eventID;
     private Long orderId;
     private String customerEmail;
     private String customerName;

@@ -7,7 +7,6 @@ import org.springframework.boot.persistence.autoconfigure.EntityScan;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
-import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
 @SpringBootApplication(scanBasePackages = "com.commercesystem")
@@ -15,7 +14,6 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @EnableJpaRepositories(basePackages = "com.commercesystem")
 @EnableJpaAuditing
 @EnableScheduling
-@EnableAsync
 @EnableFeignClients(basePackages = "com.commercesystem")
 @ConfigurationPropertiesScan(basePackages = "com.commercesystem")
 public class CommerceSystemApplication {

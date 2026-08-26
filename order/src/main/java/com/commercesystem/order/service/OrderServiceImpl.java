@@ -1,20 +1,29 @@
 package com.commercesystem.order.service;
 
-import com.commercesystem.common.event.OrderCreatedEvent;
 import com.commercesystem.common.exception.ResourceNotFoundException;
 import com.commercesystem.order.client.NotificationClient;
 import com.commercesystem.order.client.PaymentClient;
 import com.commercesystem.order.dto.CreateOrderRequest;
 import com.commercesystem.order.dto.CreateOrderResponse;
-import com.commercesystem.order.dto.OrderCreatedNotificationRequest;
 import com.commercesystem.order.entity.Order;
 import com.commercesystem.order.entity.OrderStatus;
+import com.commercesystem.order.entity.OutboxEvent;
+import com.commercesystem.order.entity.OutboxStatus;
+import com.commercesystem.order.event.OrderCreatedEvent;
+import com.commercesystem.order.kafka.OrderEventProducer;
 import com.commercesystem.order.repository.OrderRepository;
+import com.commercesystem.order.repository.OutboxRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -25,11 +34,17 @@ public class OrderServiceImpl
 
     private final OrderRepository orderRepository;
 
+    private final OutboxRepository outboxRepository;
+
     private final PaymentClient paymentClient;
 
     private final NotificationClient notificationClient;
 
     private final ApplicationEventPublisher eventPublisher;
+
+    private final OrderEventProducer orderEventProducer;
+
+    private final ObjectMapper objectMapper;
 
     @Override
     public CreateOrderResponse createOrder(
@@ -57,31 +72,70 @@ public class OrderServiceImpl
         order.setPaymentId(paymentId);
         order.setStatus(OrderStatus.PAYMENT_COMPLETED);
 
-        //orderRepository.save(order);
+//      orderRepository.save(order);
 
-        log.info("Sending Notification...");
+//        log.info("Sending Notification...");
+//
+//        try {
+//
+//        OrderCreatedNotificationRequest orderCreatedNotificationRequest = OrderCreatedNotificationRequest.builder()
+//                .eventID(UUID.randomUUID())
+//                .orderId(order.getId())
+//                .customerEmail("customer1@company.com")
+//                .customerName("Customer1")
+//                .message("Order " + order.getId() + " Created Successfully")
+//                .build();
 
+//        notificationClient.sendNotification(orderCreatedNotificationRequest);
+//
+//            log.info("Notification Sent successfully for OrderId: {}", order.getId());
+//        } catch (Exception e) {
+//            log.info("Notification failed for OrderId: {}", order.getId());
+//        }
+
+//        log.info("Publishing OrderCreation event");
+//        eventPublisher.publishEvent(
+//                new OrderCreatedEvent(
+//                        order.getId(),
+//                        "Order created successfully"
+//                )
+//        );
+
+        log.info("Saving OrderCreated OutboxEvent ...");
+        OrderCreatedEvent event =
+                new OrderCreatedEvent(
+                        UUID.randomUUID(),
+                        Instant.now(),
+                        order.getId(),
+                        1L, // order.getCustomerId(),
+                        "Customer1",
+                        "customer1@company.com",
+                        order.getAmount(),
+                        order.getStatus().name()
+                );
+
+//        orderEventProducer.publish(event);
+
+        String payload = null;
         try {
-            notificationClient.sendNotification(
-                    OrderCreatedNotificationRequest.builder().
-                            orderId(order.getId()).
-                            customerEmail("customer@company.com").
-                            customerName("Customer1").
-                            message("Order " + order.getId() + " Created Successfully").
-                            build()
-            );
-            log.info("Notification Sent successfully for OrderId: {}", order.getId());
-        } catch (Exception e) {
-            log.info("Notification failed for OrderId: {}", order.getId());
+            payload = objectMapper.writeValueAsString(event);
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
         }
 
-        log.info("Publishing OrderCreation event");
-        eventPublisher.publishEvent(
-                new OrderCreatedEvent(
-                        order.getId(),
-                        "Order created successfully"
-                )
-        );
+        OutboxEvent outboxEvent =
+                OutboxEvent.builder()
+                        .aggregateType("ORDER")
+                        .aggregateId(order.getId())
+                        .eventType("ORDER_CREATED")
+                        .payload(payload)
+                        .status(OutboxStatus.NEW)
+                        .retryCount(0)
+                        .lastError("")
+                        .createdAt(LocalDateTime.now())
+                        .build();
+
+        outboxRepository.save(outboxEvent);
 
         log.info("Order Response Returning...");
 
