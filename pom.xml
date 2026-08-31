@@ -19,7 +19,6 @@
         <module>common</module>
         <module>user</module>
         <module>order</module>
-        <module>payment</module>
         <module>application</module>
     </modules>
 

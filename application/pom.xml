@@ -115,13 +115,6 @@
             <version>${project.version}</version>
         </dependency>
 
-        <!-- Payment Module -->
-        <dependency>
-            <groupId>com.commercesystem</groupId>
-            <artifactId>payment</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-
     </dependencies>
 
     <build>

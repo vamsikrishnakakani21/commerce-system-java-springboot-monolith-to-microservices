@@ -1,10 +1,11 @@
 package com.commercesystem.order.service;
 
 import com.commercesystem.common.exception.ResourceNotFoundException;
-import com.commercesystem.order.client.NotificationClient;
-import com.commercesystem.order.client.PaymentClient;
+import com.commercesystem.order.client.notification.NotificationClient;
+import com.commercesystem.order.client.payment.PaymentClient;
 import com.commercesystem.order.dto.CreateOrderRequest;
 import com.commercesystem.order.dto.CreateOrderResponse;
+import com.commercesystem.order.dto.OrderCreatedPaymentRequest;
 import com.commercesystem.order.entity.Order;
 import com.commercesystem.order.entity.OrderStatus;
 import com.commercesystem.order.entity.OutboxEvent;
@@ -64,10 +65,9 @@ public class OrderServiceImpl
 
         log.info("Payment Processing...");
 
-        Long paymentId =
-                paymentClient.processPayment(
-                        order.getId(),
-                        order.getAmount());
+        OrderCreatedPaymentRequest orderCreatedPaymentRequest = new OrderCreatedPaymentRequest(order.getId(), request.amount());
+
+        Long paymentId = paymentClient.processPayment(orderCreatedPaymentRequest);
 
         order.setPaymentId(paymentId);
         order.setStatus(OrderStatus.PAYMENT_COMPLETED);

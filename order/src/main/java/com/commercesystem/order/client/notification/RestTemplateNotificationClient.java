@@ -1,13 +1,14 @@
-package com.commercesystem.order.client;
+package com.commercesystem.order.client.notification;
 
 import com.commercesystem.order.dto.OrderCreatedNotificationRequest;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
-//@Component
+@Component
 @RequiredArgsConstructor
 @Slf4j
 public class RestTemplateNotificationClient implements NotificationClient{
@@ -22,12 +23,12 @@ public class RestTemplateNotificationClient implements NotificationClient{
             name = "notification",
             fallbackMethod = "notificationFallback"
     )
-    public void sendNotification(OrderCreatedNotificationRequest notificationRequest) {
+    public void sendNotification(OrderCreatedNotificationRequest request) {
 
         log.info("Post request to Notification via RestTemplate");
         restTemplate.postForLocation(
                 baseUrl+"/api/notifications/order-created",
-                notificationRequest
+                request
         );
     }
 
@@ -37,10 +38,5 @@ public class RestTemplateNotificationClient implements NotificationClient{
 
         log.error("Notification Service unavailable. RestTemplate skipped Notification. OrderId={}",
                 request.getOrderId(), ex);
-
-        // Later:
-        // Kafka
-        // Database table
-        // Retry queue
     }
 }

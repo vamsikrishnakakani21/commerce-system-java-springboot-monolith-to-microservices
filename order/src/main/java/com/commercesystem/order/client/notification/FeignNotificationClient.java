@@ -1,4 +1,4 @@
-package com.commercesystem.order.client;
+package com.commercesystem.order.client.notification;
 
 import com.commercesystem.order.dto.OrderCreatedNotificationRequest;
 import org.springframework.cloud.openfeign.FeignClient;
